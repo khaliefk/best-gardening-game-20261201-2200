@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonbound Sprouts - a four-season gardening game</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">🌱</span> Seasonbound Sprouts</div>
+    <div class="hud">
+      <div class="hud-item coins"><span class="hud-label">Coins</span><strong id="hud-coins">50</strong></div>
+      <div class="hud-item target">
+        <span class="hud-label">Year target <span id="target-text">50 / 650</span></span>
+        <div class="target-track"><div id="target-fill" class="target-fill"></div></div>
+      </div>
+      <div class="hud-item"><span class="hud-label">Day</span><strong id="hud-day">Spring 1</strong></div>
+      <div class="hud-item"><span class="hud-label">Energy</span><strong id="hud-energy">11</strong></div>
+      <div class="hud-item"><span class="hud-label">Score</span><strong id="hud-score">0</strong></div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-endday" class="btn primary" type="button">End Day (E) 🌙</button>
+      <button id="btn-help" class="btn" type="button">How to play</button>
+      <button id="btn-sound" class="btn" type="button">Sound: on</button>
+      <button id="btn-restart" class="btn" type="button">Restart</button>
+    </div>
+  </header>
+
+  <section class="calendar-wrap" aria-label="Season calendar">
+    <div id="calendar" class="calendar"></div>
+    <div class="calendar-side">
+      <div id="forecast" class="forecast"></div>
+      <div id="contract-banner" class="contract-banner"></div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <div class="garden-card">
+      <canvas id="garden" width="780" height="600"></canvas>
+      <div class="hintbar">
+        Click a bed to use the active tool · Keys <b>1-4</b> tools · <b>Arrows</b> move bed cursor · <b>Enter</b> apply tool · <b>E</b> end day · <b>Q</b> next seed
+      </div>
+      <div class="inspector-strip" aria-label="Selected bed">
+        <div id="inspector-body" class="inspector"></div>
+      </div>
+
+      <div id="overlay-title" class="overlay title-overlay">
+        <div class="title-card">
+          <h1>Seasonbound Sprouts</h1>
+          <p class="tagline">One year. Twelve beds. Soil that remembers.</p>
+          <p>Plant, water and harvest through Spring, Summer, Autumn and Winter.
+          Earn <b>650 coins</b> before Day 28 ends. The soil keeps score: repeat a crop
+          family and the bed tires, beans feed it back, and the market pays half again
+          for two contract crops every season.</p>
+          <div class="title-actions">
+            <button id="btn-start" class="btn primary big" type="button">Start gardening</button>
+            <button id="btn-title-help" class="btn big" type="button">How to play</button>
+          </div>
+          <p class="title-controls">Mouse: pick a tool, click beds. Keyboard: 1-4 tools, arrows + Enter, E ends the day.</p>
+        </div>
+      </div>
+
+      <div id="overlay-help" class="overlay modal-overlay hidden">
+        <div class="modal-card">
+          <h2>How to play</h2>
+          <ul class="help-list">
+            <li><b>Goal:</b> reach 650 coins by the end of Day 28 (Winter Day 7). Sell harvests from the basket.</li>
+            <li><b>Loop:</b> pick a seed, plant it, water to keep moisture at or above the crop's thirst mark, harvest when the HARVEST badge shows, then sell.</li>
+            <li><b>Energy:</b> planting, watering, harvesting and composting cost 1 energy. You get 11 a day. End Day sleeps: crops grow, weather lands, prices move.</li>
+            <li><b>Soil memory:</b> beds track moisture, nitrogen and fatigue. Repeating a crop family tires the bed and invites aphids. Sunbeans return nitrogen. Compost (6 coins) resets a bed.</li>
+            <li><b>Seasons:</b> each crop has a favourite season. Frostleaf loves Winter, Ember Pepper loves Summer. Check the calendar and the 3-day forecast before planting slow crops.</li>
+            <li><b>Market:</b> two starred contract crops pay 1.5x each season. Prices wobble daily, so a full basket is a bet worth timing.</li>
+            <li><b>Aphids:</b> thirsty or tired-soil crops attract them. One watering washes them off.</li>
+          </ul>
+          <button id="btn-help-close" class="btn primary" type="button">Back to the garden</button>
+        </div>
+      </div>
+
+      <div id="overlay-summary" class="overlay modal-overlay hidden">
+        <div class="modal-card">
+          <h2 id="summary-title">Day 2</h2>
+          <ul id="summary-lines" class="summary-lines"></ul>
+          <button id="btn-continue" class="btn primary big" type="button">Start the day</button>
+        </div>
+      </div>
+
+      <div id="overlay-end" class="overlay modal-overlay hidden">
+        <div class="modal-card">
+          <h2 id="end-title">Master Gardener!</h2>
+          <p id="end-text"></p>
+          <div id="end-stats" class="end-stats"></div>
+          <div class="title-actions">
+            <button id="btn-again" class="btn primary big" type="button">Play another year</button>
+            <button id="btn-keep" class="btn big hidden" type="button">Keep gardening</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast-season" class="toast hidden"></div>
+    </div>
+
+    <aside class="side">
+      <section class="panel" aria-label="Tools">
+        <h3>Tools <span class="panel-note">the gardener holds the active one</span></h3>
+        <div class="tools">
+          <button class="tool-btn" type="button" data-tool="plant"><span class="tool-icon">🌰</span>Plant<small>key 1</small></button>
+          <button class="tool-btn" type="button" data-tool="water"><span class="tool-icon">🫗</span>Water<small>key 2</small></button>
+          <button class="tool-btn" type="button" data-tool="harvest"><span class="tool-icon">🧺</span>Harvest<small>key 3</small></button>
+          <button class="tool-btn" type="button" data-tool="compost"><span class="tool-icon">🍂</span>Compost<small>key 4 · 8c</small></button>
+        </div>
+        <p id="tool-hint" class="tool-hint"></p>
+      </section>
+
+      <section class="panel" aria-label="Seed shop and inventory">
+        <h3>Seeds <span class="panel-note">click a row to plant it · ★ = market contract</span></h3>
+        <div id="seed-list" class="seed-list"></div>
+      </section>
+
+      <section class="panel" aria-label="Harvest basket">
+        <h3>Harvest basket <span class="panel-note" id="basket-total"></span></h3>
+        <div id="basket-list" class="basket-list"></div>
+        <button id="btn-sellall" class="btn primary wide" type="button">Sell everything</button>
+      </section>
+
+      <section class="panel log-panel" aria-label="Garden log">
+        <h3>Garden log</h3>
+        <ul id="log-list" class="log-list"></ul>
+      </section>
+    </aside>
+  </main>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
